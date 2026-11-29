@@ -11,7 +11,18 @@
 <style>html,body{margin:0;height:100%;background:#f7f5f0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 </head>
 <body>
-<!-- המסך של נדב. הכניסה עצמה נבדקת במנוע: רק החשבון העסקי של הבעלים. -->
-<iframe src="https://script.google.com/macros/s/AKfycbx7B2zWD96iwi3B7PT0iAfKkNf6egfV3ftGYLuH_Copr1CVvzHE2Louxq54f2MqebG2/exec/os" title="NC Group OS" allow="clipboard-write; downloads"></iframe>
+<!-- המסך של נדב. הכניסה נבדקת במנוע: קוד בעלים, פעם אחת בכל מכשיר. -->
+<iframe id="app" title="NC Group OS" allow="clipboard-write; downloads"></iframe>
+<script>
+  // הכתובת של המנוע נקייה (בלי תוספת). שם המערכת והקישור האישי (?k=) נמסרים למנוע בהודעה, רק לבקשה מגוגל.
+  var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec';
+  var CLIENT = 'os';
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.nc !== 'ask' || !/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    var k = new URLSearchParams(location.search).get('k') || '';
+    e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
+  });
+  document.getElementById('app').src = APP;
+</script>
 </body>
 </html>
