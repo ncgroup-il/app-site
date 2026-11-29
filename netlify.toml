@@ -1,0 +1,4 @@
+# האתר app.ncgroup.co.il — קיצורי דרך למערכות לקוחות. אין בנייה: מפרסמים את התיקייה site כמו שהיא.
+[build]
+  publish = "site"
+  command = ""
