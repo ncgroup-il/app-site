@@ -18,7 +18,7 @@
 <script>
   // NC Core — מערכת ההדגמה. הקישור האישי (?k=...) עובר פנימה כמו שהוא.
   var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec?c=demo-pirsum';
-  document.getElementById('app').src = APP + (location.search ? '&' + location.search.slice(1) : '');
+  document.getElementById('app').src = APP + (location.search || '');
 </script>
 <noscript><a href="https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec?c=demo-pirsum">כניסה למערכת</a></noscript>
 </body>
