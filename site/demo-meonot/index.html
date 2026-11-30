@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>בדיקה · הדגמה · NC Group</title>
+<title>הדגמה · מקפ״ת מעונות · NC Group</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f1f1f">
+<meta property="og:title" content="הדגמה · מקפ״ת מעונות">
+<meta property="og:description" content="מערכת ניהול מעונות — Nadav Cohen Group">
+<meta property="og:url" content="https://app.ncgroup.co.il/demo-meonot">
 <style>html,body{margin:0;height:100%;background:#f7f5f0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
 </head>
 <body>
-<iframe id="app" title="הדגמה" allow="clipboard-write"></iframe>
+<iframe id="app" title="הדגמה · מקפ״ת מעונות" allow="clipboard-write"></iframe>
 <script>
-  // דף בדיקה למנוע החדש. הכתובת נקייה; שם המערכת והקישור האישי (?k=) נמסרים למנוע בהודעה, רק לבקשה מגוגל.
+  // הכתובת של המנוע נקייה (בלי תוספת). שם המערכת והקישור האישי (?k=) נמסרים למנוע בהודעה, רק לבקשה מגוגל.
   var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec';
-  var CLIENT = 'demo-pirsum';
+  var CLIENT = 'demo-meonot';
   window.addEventListener('message', function (e) {
     if (!e.data || e.data.nc !== 'ask' || !/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     var k = new URLSearchParams(location.search).get('k') || '';
