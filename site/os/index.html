@@ -22,7 +22,13 @@
     var k = new URLSearchParams(location.search).get('k') || '';
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
-  document.getElementById('app').src = APP;
+  var F = document.getElementById('app');
+  // הדפדפן לא מעביר תנועת עכבר למסגרת (הדגשה במעבר עכבר) עד הלחיצה הראשונה בה. נותנים לה פוקוס מיד, ושוב כשהעכבר נכנס לחלון
+  function focusApp() { try { if (document.activeElement !== F) F.focus(); } catch (x) {} }
+  F.addEventListener('load', focusApp);
+  window.addEventListener('focus', focusApp);
+  document.addEventListener('mouseover', focusApp);
+  F.src = APP;
 </script>
 </body>
 </html>
