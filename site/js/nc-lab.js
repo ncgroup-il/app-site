@@ -43,7 +43,8 @@
     // כניסה: הקוד נבדק בתל אביב (login), והנתונים נטענים מתל אביב (load2) — במקום loginLoad שכולו במנוע
     // ברענון: אם יש כניסה פעילה שמורה בדפדפן, הנתונים נטענים ישר מתל אביב בלי לעבור במנוע.
     // רק אם אין, פגה, המשתמש הושבת או שהקוד הוחלף — בדיקת הקוד מחדש, כמו בכניסה ראשונה.
-    if (n === 'loginLoad') {
+    // plain: מערכת שהכניסה בה כולה בקוד המערכת (למשל בקשות פרסום) — בלי פיצול כניסה ובלי טביעת אצבע (בינתיים)
+    if (n === 'loginLoad' && !CFG.plain) {
       var TK = 'ncf_tok_' + CLIENT, fresh = function () {
         return (isPk(a) ? pkLogin() : call('login', a)).then(function (r1) {
           var L = JSON.parse(r1); hc.then(function (c) { try { localStorage.setItem(TK, JSON.stringify({ c: c, t: L.token })); } catch (e) { } });
@@ -61,8 +62,8 @@
     }
     // בדיקת הקוד: בשרת המהיר. קוד שגוי או חסימה — התשובה שלו סופית (לא מנסים שוב במנוע, כדי שלא יהיה מעקף להגבלה).
     // תקלה אחרת (רשת, שרת לא עונה) — אותה בקשה למנוע. אחרי כניסה מוצלחת: רישום הכניסה במנוע ברקע.
-    if (n === 'login' && isPk(a)) return pkLogin();
-    if (n === 'login') return timed('login', 'firebase', post('login', a, 8000, FAST)).then(function (r) {
+    if (n === 'login' && !CFG.plain && isPk(a)) return pkLogin();
+    if (n === 'login' && !CFG.plain) return timed('login', 'firebase', post('login', a, 8000, FAST)).then(function (r) {
       try { var L = JSON.parse(r); timed('seen', 'firebase', post('seen', [L.token], 15000, FAST)).catch(function () { }); } catch (e) { }
       return r;
     }, function (e) { throw e; });
@@ -183,7 +184,7 @@
 
   // במסך הקוד של המערכת: כפתור "כניסה עם טביעת אצבע" — במכשיר שכבר הופעלה בו
   setInterval(function () {
-    if (ls(PKF) !== '1' || !document.body) return;
+    if (CFG.plain || ls(PKF) !== '1' || !document.body) return;
     var c = document.getElementById('code'); if (!c || document.getElementById('ncpkb')) return;
     var b = document.createElement('button'); b.id = 'ncpkb'; b.type = 'button'; b.textContent = '👆 כניסה עם טביעת אצבע / זיהוי פנים';
     b.setAttribute('style', BTN + 'background:#1e6b4f;color:#fff;margin:12px 0');
