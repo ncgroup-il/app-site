@@ -20,7 +20,7 @@
   var K = new URLSearchParams(location.search).get('k') || '';
   if (!/^[A-Za-z0-9_-]{0,64}$/.test(K)) K = '';
   // טעינת המסך — מהשרת המהיר ב-Firebase (תל אביב). אם הוא לא עונה או לא מכיר את המשתמש — אותה בקשה למנוע, אוטומטית.
-  var FAST = 'https://api-yvlkuhvukq-zf.a.run.app', FASTN = /^(load|load2)$/;
+  var FAST = 'https://api-yvlkuhvukq-zf.a.run.app', FASTN = /^(load|load2|page)$/;
   var READ = /^(page|asset|load|load2|loginLoad|login|asLogin|perf|getDoc|getPhoto|thumbs|getAgreement)$/;
   var ld = document.getElementById('ld');
 
@@ -39,6 +39,13 @@
   function timed(n, via, p) { var t = Date.now(); return p.then(function (r) { NCT.push({ n: n, via: via, ms: Date.now() - t, at: new Date().toTimeString().slice(0, 8) }); return r; }, function (e) { NCT.push({ n: n, via: via, ms: Date.now() - t, err: String(e && e.message || e).slice(0, 60), at: new Date().toTimeString().slice(0, 8) }); throw e; }); }
   function call(n, a) {
     var tries = 0;
+    // כניסה: הקוד נבדק ונרשם במנוע (login), והנתונים נטענים מתל אביב (load2) — במקום loginLoad שכולו במנוע
+    if (n === 'loginLoad') return call('login', a).then(function (r1) {
+      var L = JSON.parse(r1);
+      return call('load2', [L.token]).then(function (r2) { var d = JSON.parse(r2); d._tok = L.token; return JSON.stringify(d); });
+    });
+    // מדידת מהירות: נשלחת ברקע, בלי לחכות לה
+    if (n === 'perf') { slow().catch(function () { }); return Promise.resolve(JSON.stringify({ ok: true })); }
     if (FASTN.test(n)) return timed(n, 'firebase', post(n, a, 8000, FAST)).catch(function () { return slow(); });
     return slow();
     function slow() { return timed(n, 'engine', once()); }
