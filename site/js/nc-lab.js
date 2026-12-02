@@ -121,6 +121,7 @@
           'left:0;right:0;bottom:0;background:#fff;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.18);border-radius:18px 18px 0 0;max-width:560px;margin:0 auto');
         d.querySelector('#ncpkn').onclick = function () { ls(PKNO, String(Date.now() + 30 * 864e5)); d.remove(); };
         d.querySelector('#ncpky').onclick = function () {
+          var y = d.querySelector('#ncpky'); if (y.disabled) return; y.disabled = true; y.textContent = '⏳ פותח… אשר/י בחלון שנפתח';
           opts.then(function (o) {
             o.challenge = bu(o.challenge); o.user.id = bu(o.user.id);
             (o.excludeCredentials || []).forEach(function (c) { c.id = bu(c.id); });
@@ -169,9 +170,10 @@
         setTimeout(function () { try { if (typeof window.logout0 === 'function') window.logout0(); else location.reload(); } catch (e) { location.reload(); } }, 0);
       };
       go.onclick = function () {
+        if (go.disabled) return; go.disabled = true; go.textContent = '⏳ פותח…';
         d.querySelector('#ncpke').textContent = '';
         pkGet(optsP).then(function (raw) { clearInterval(tm); d.remove(); res(raw); }, function (e) {
-          optsP = authOpts(); ready(); var m = String(e && e.message || e);
+          go.textContent = '👆 כניסה'; optsP = authOpts(); ready(); var m = String(e && e.message || e);
           if (/הקוד שלך הוחלף/.test(m)) ls(PKF, null);
           d.querySelector('#ncpke').textContent = /NotAllowed|AbortError|cancel/i.test(m) ? 'לא אושר. נסו שוב, או היכנסו עם הקוד.' : m;
         });
