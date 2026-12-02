@@ -34,11 +34,14 @@
         .catch(function (e) { if (done) return; done = true; clearTimeout(t); rej(e); });
     });
   }
+  // מדידה: כל פנייה נרשמת ב-window.NCT — שם, איזה שרת ענה, כמה זמן. לאבחון בלבד, בלי תוכן.
+  window.NCT = [];
+  function timed(n, via, p) { var t = Date.now(); return p.then(function (r) { NCT.push({ n: n, via: via, ms: Date.now() - t, at: new Date().toTimeString().slice(0, 8) }); return r; }, function (e) { NCT.push({ n: n, via: via, ms: Date.now() - t, err: String(e && e.message || e).slice(0, 60), at: new Date().toTimeString().slice(0, 8) }); throw e; }); }
   function call(n, a) {
     var tries = 0;
-    if (FASTN.test(n)) return post(n, a, 8000, FAST).catch(function () { return slow(); });
+    if (FASTN.test(n)) return timed(n, 'firebase', post(n, a, 8000, FAST)).catch(function () { return slow(); });
     return slow();
-    function slow() { return once(); }
+    function slow() { return timed(n, 'engine', once()); }
     function once() {
       return post(n, a, n === 'page' || n === 'asset' ? 15000 : 40000).catch(function (e) {
         var m = String(e && e.message || e);
