@@ -12,13 +12,16 @@
 </head>
 <body>
 <!-- המסך של נדב. הכניסה נבדקת במנוע: קוד בעלים, פעם אחת בכל מכשיר. -->
+<div id="ld" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:16px Arial,sans-serif;color:#6b6b6b">⏳ טוען…</div>
 <iframe id="app" title="NC Group OS" allow="clipboard-write; downloads"></iframe>
 <script>
   // הכתובת של המנוע נקייה (בלי תוספת). שם המערכת והקישור האישי (?k=) נמסרים למנוע בהודעה, רק לבקשה מגוגל.
   var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec';
   var CLIENT = 'os';
+  var asked = false, tries = 0;
   window.addEventListener('message', function (e) {
     if (!e.data || e.data.nc !== 'ask' || !/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    asked = true;
     var k = new URLSearchParams(location.search).get('k') || '';
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
@@ -28,7 +31,14 @@
   F.addEventListener('load', focusApp);
   window.addEventListener('focus', focusApp);
   document.addEventListener('mouseover', focusApp);
-  F.src = APP;
+  // לפעמים גוגל משאיר את הפנייה הראשונה תלויה ולא עונה, והמסך נשאר לבן. אם המנוע לא פנה אלינו תוך 10 שניות — פותחים מחדש לבד (עד 3 פעמים)
+  function open_() {
+    asked = false;
+    if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; F.addEventListener('load', focusApp); }
+    F.src = APP;
+    setTimeout(function () { if (!asked && tries < 4) open_(); }, 10000);
+  }
+  open_();
 </script>
 </body>
 </html>
