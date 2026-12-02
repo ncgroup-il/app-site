@@ -40,10 +40,19 @@
   function call(n, a) {
     var tries = 0;
     // כניסה: הקוד נבדק ונרשם במנוע (login), והנתונים נטענים מתל אביב (load2) — במקום loginLoad שכולו במנוע
-    if (n === 'loginLoad') return call('login', a).then(function (r1) {
-      var L = JSON.parse(r1);
-      return call('load2', [L.token]).then(function (r2) { var d = JSON.parse(r2); d._tok = L.token; return JSON.stringify(d); });
-    });
+    // ברענון: אם יש כניסה פעילה שמורה בדפדפן, הנתונים נטענים ישר מתל אביב בלי לעבור במנוע.
+    // רק אם אין או שפגה — בדיקת הקוד במנוע (login) כמו בכניסה ראשונה.
+    if (n === 'loginLoad') {
+      var TK = 'ncf_tok_demo-meonot', fresh = function () {
+        return call('login', a).then(function (r1) {
+          var L = JSON.parse(r1); try { localStorage.setItem(TK, JSON.stringify({ c: String((a || [])[0] || ''), t: L.token })); } catch (e) { }
+          return call('load2', [L.token]).then(function (r2) { var d = JSON.parse(r2); d._tok = L.token; return JSON.stringify(d); });
+        });
+      }, old; try { var O = JSON.parse(localStorage.getItem(TK) || 'null'); old = O && O.c === String((a || [])[0] || '') ? O.t : ''; } catch (e) { }
+      if (!old) return fresh();
+      return timed('load2', 'firebase', post('load2', [old], 8000, FAST)).then(function (r2) { var d = JSON.parse(r2); d._tok = old; return JSON.stringify(d); })
+        .catch(function () { try { localStorage.removeItem(TK); } catch (e) { } return fresh(); });
+    }
     // מדידת מהירות: נשלחת ברקע, בלי לחכות לה
     if (n === 'perf') { slow().catch(function () { }); return Promise.resolve(JSON.stringify({ ok: true })); }
     if (FASTN.test(n)) return timed(n, 'firebase', post(n, a, 8000, FAST)).catch(function () { return slow(); });
