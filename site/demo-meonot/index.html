@@ -28,15 +28,10 @@
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
   var F = document.getElementById('app');
-  // הדפדפן לא מעביר תנועת עכבר למסגרת (הדגשה במעבר עכבר) עד הלחיצה הראשונה בה. נותנים לה פוקוס מיד, ושוב כשהעכבר נכנס לחלון
-  function focusApp() { try { if (document.activeElement !== F) F.focus(); } catch (x) {} }
-  F.addEventListener('load', focusApp);
-  window.addEventListener('focus', focusApp);
-  document.addEventListener('mouseover', focusApp);
   // לפעמים גוגל משאיר את הפנייה הראשונה תלויה ולא עונה, והמסך נשאר לבן. אם המנוע לא פנה אלינו תוך 10 שניות — פותחים מחדש לבד (עד 3 פעמים)
   function open_() {
     asked = false;
-    if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; F.addEventListener('load', focusApp); }
+    if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; }
     F.src = APP;
     setTimeout(function () { if (!asked && tries < 4) open_(); }, 10000);
   }
