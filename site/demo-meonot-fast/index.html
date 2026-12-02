@@ -20,7 +20,9 @@
   var K = new URLSearchParams(location.search).get('k') || '';
   if (!/^[A-Za-z0-9_-]{0,64}$/.test(K)) K = '';
   // טעינת המסך — מהשרת המהיר ב-Firebase (תל אביב). אם הוא לא עונה או לא מכיר את המשתמש — אותה בקשה למנוע, אוטומטית.
-  var FAST = 'https://api-yvlkuhvukq-zf.a.run.app', FASTN = /^(load|load2|page)$/;
+  var FAST = 'https://api-yvlkuhvukq-zf.a.run.app', FASTN = /^(load|load2|page|asLogin)$/;
+  // תשובות סופיות של השרת המהיר (לא מנסים אותן שוב במנוע): כניסה לא תקפה, קוד שגוי, חסימה, אין הרשאה. כל השאר — תקלה, והמנוע מנסה
+  function net(e) { return !/SESSION|הקוד לא מוכר|יותר מדי|הפעולה שמורה|המשתמש לא נמצא/.test(String(e && e.message || e)); }
   var READ = /^(page|asset|load|load2|loginLoad|login|asLogin|perf|getDoc|getPhoto|thumbs|getAgreement)$/;
   var ld = document.getElementById('ld');
 
@@ -39,23 +41,35 @@
   function timed(n, via, p) { var t = Date.now(); return p.then(function (r) { NCT.push({ n: n, via: via, ms: Date.now() - t, at: new Date().toTimeString().slice(0, 8) }); return r; }, function (e) { NCT.push({ n: n, via: via, ms: Date.now() - t, err: String(e && e.message || e).slice(0, 60), at: new Date().toTimeString().slice(0, 8) }); throw e; }); }
   function call(n, a) {
     var tries = 0;
-    // כניסה: הקוד נבדק ונרשם במנוע (login), והנתונים נטענים מתל אביב (load2) — במקום loginLoad שכולו במנוע
+    // כניסה: הקוד נבדק בתל אביב (login), והנתונים נטענים מתל אביב (load2) — במקום loginLoad שכולו במנוע
     // ברענון: אם יש כניסה פעילה שמורה בדפדפן, הנתונים נטענים ישר מתל אביב בלי לעבור במנוע.
-    // רק אם אין או שפגה — בדיקת הקוד במנוע (login) כמו בכניסה ראשונה.
+    // רק אם אין, פגה, המשתמש הושבת או שהקוד הוחלף — בדיקת הקוד מחדש, כמו בכניסה ראשונה.
     if (n === 'loginLoad') {
       var TK = 'ncf_tok_demo-meonot', fresh = function () {
         return call('login', a).then(function (r1) {
-          var L = JSON.parse(r1); try { localStorage.setItem(TK, JSON.stringify({ c: String((a || [])[0] || ''), t: L.token })); } catch (e) { }
+          var L = JSON.parse(r1); hc.then(function (c) { try { localStorage.setItem(TK, JSON.stringify({ c: c, t: L.token })); } catch (e) { } });
           return call('load2', [L.token]).then(function (r2) { var d = JSON.parse(r2); d._tok = L.token; return JSON.stringify(d); });
         });
-      }, old; try { var O = JSON.parse(localStorage.getItem(TK) || 'null'); old = O && O.c === String((a || [])[0] || '') ? O.t : ''; } catch (e) { }
+      };
+      // בדפדפן נשמר רק תקציר של הקוד (לא הקוד עצמו) — לבדיקה שהכניסה השמורה שייכת לאותו קוד
+      var hc = crypto.subtle.digest('SHA-256', new TextEncoder().encode('nc:' + String((a || [])[0] || ''))).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+      return hc.then(function (c) {
+      var old = ''; try { var O = JSON.parse(localStorage.getItem(TK) || 'null'); old = O && O.c === c ? O.t : ''; } catch (e) { }
       if (!old) return fresh();
       return timed('load2', 'firebase', post('load2', [old], 8000, FAST)).then(function (r2) { var d = JSON.parse(r2); d._tok = old; return JSON.stringify(d); })
         .catch(function () { try { localStorage.removeItem(TK); } catch (e) { } return fresh(); });
+      });
     }
+    // בדיקת הקוד: בשרת המהיר. קוד שגוי או חסימה — התשובה שלו סופית (לא מנסים שוב במנוע, כדי שלא יהיה מעקף להגבלה).
+    // תקלה אחרת (רשת, שרת לא עונה) — אותה בקשה למנוע. אחרי כניסה מוצלחת: רישום הכניסה במנוע ברקע.
+    if (n === 'login') return timed('login', 'firebase', post('login', a, 8000, FAST)).then(function (r) {
+      try { var L = JSON.parse(r); timed('seen', 'engine', post('seen', [L.token], 40000)).catch(function () { }); } catch (e) { }
+      return r;
+    }, function (e) { if (!net(e)) throw e; return slow(); });
     // מדידת מהירות: נשלחת ברקע, בלי לחכות לה
     if (n === 'perf') { slow().catch(function () { }); return Promise.resolve(JSON.stringify({ ok: true })); }
-    if (FASTN.test(n)) return timed(n, 'firebase', post(n, a, 8000, FAST)).catch(function () { return slow(); });
+    // תשובה מהשרת המהיר (כניסה לא תקפה, אין הרשאה) — סופית. רק תקלה בדרך (רשת, אין תשובה, פעולה שלא קיימת שם) — אותה בקשה למנוע
+    if (FASTN.test(n)) return timed(n, 'firebase', post(n, a, 8000, FAST)).catch(function (e) { if (!net(e)) throw e; return slow(); });
     return slow();
     function slow() { return timed(n, 'engine', once()); }
     function once() {
