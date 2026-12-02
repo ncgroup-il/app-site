@@ -28,7 +28,17 @@
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
   var F = document.getElementById('app');
-  F.src = APP; // פנייה אחת למנוע. פתיחה מחדש אוטומטית בוטלה: היא ביטלה פניות שכבר התקדמו
+  // לפעמים גוגל לא מעביר את הפנייה למנוע בכלל (ביומן ההפעלות אין אפילו doGet), והמסך נשאר "טוען…" לתמיד.
+  // השער עונה תוך שנייה כשהפנייה מגיעה. אם לא שאל אותנו תוך 6 שניות — פותחים מחדש, בלי הגבלת ניסיונות, עם המתנה שמתארכת.
+  // אחרי שהשער שאל — לא נוגעים יותר, גם אם טעינת הנתונים איטית.
+  var tries = 0;
+  function open_() {
+    asked = false;
+    if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; }
+    F.src = APP;
+    setTimeout(function () { if (!asked) open_(); }, Math.min(6000 + (tries - 1) * 2000, 15000));
+  }
+  open_();
 </script>
 </body>
 </html>
