@@ -26,12 +26,12 @@
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
   var F = document.getElementById('app');
-  // לפעמים גוגל משאיר את הפנייה הראשונה תלויה ולא עונה, והמסך נשאר לבן. אם המנוע לא פנה אלינו תוך 10 שניות — פותחים מחדש לבד (עד 3 פעמים)
+  // לפעמים גוגל משאיר את הפנייה הראשונה תלויה ולא עונה, והמסך נשאר לבן. אם המנוע לא פנה אלינו תוך 6 שניות — פותחים מחדש לבד (עד 3 פעמים)
   function open_() {
     asked = false;
     if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; }
     F.src = APP;
-    setTimeout(function () { if (!asked && tries < 4) open_(); }, 10000);
+    setTimeout(function () { if (!asked && tries < 4) open_(); }, 6000);
   }
   open_();
 </script>
