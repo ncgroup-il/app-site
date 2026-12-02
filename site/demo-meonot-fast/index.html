@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>הדגמה · מקפ״ת מעונות · NC Group</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f1f1f">
+</head>
+<body style="margin:0;background:#f7f5f0">
+<div id="ld" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:16px Arial,sans-serif;color:#6b6b6b">⏳ טוען…</div>
+<script>
+// ערוץ ישיר: המערכת נטענת ישירות בדף הזה (בלי מסגרת של גוגל), וכל פנייה לשרת היא בקשת fetch למנוע.
+// לכל פנייה יש זמן המתנה מוגדר. פנייה שרק קוראת נתונים ונתקעה — נשלחת שוב לבד. פעולה שכותבת לא נשלחת פעמיים.
+(function () {
+  var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec';
+  var CLIENT = 'demo-meonot';
+  var K = new URLSearchParams(location.search).get('k') || '';
+  if (!/^[A-Za-z0-9_-]{0,64}$/.test(K)) K = '';
+  var READ = /^(page|asset|load|load2|loginLoad|login|asLogin|perf|getDoc|getPhoto|thumbs|getAgreement)$/;
+  var ld = document.getElementById('ld');
+
+  function post(n, a, ms) {
+    return new Promise(function (res, rej) {
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (done) return; done = true; if (ctl) ctl.abort(); rej(new Error('TIMEOUT')); }, ms);
+      fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: CLIENT, n: n, a: a || [] }), redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (done) return; done = true; clearTimeout(t); if (j.ok) res(j.r); else rej(new Error(j.e)); })
+        .catch(function (e) { if (done) return; done = true; clearTimeout(t); rej(e); });
+    });
+  }
+  function call(n, a) {
+    var tries = 0;
+    function once() {
+      return post(n, a, n === 'page' || n === 'asset' ? 15000 : 40000).catch(function (e) {
+        var m = String(e && e.message || e);
+        if (READ.test(n) && ++tries < 3 && /TIMEOUT|fetch|Network|Load failed|abort/i.test(m)) return once();
+        if (/TIMEOUT/.test(m)) throw new Error('השרת לא ענה. נסו שוב בעוד רגע.');
+        throw e;
+      });
+    }
+    return once();
+  }
+  function runner(s, f) {
+    return {
+      withSuccessHandler: function (x) { return runner(x, f); },
+      withFailureHandler: function (x) { return runner(s, x); },
+      withUserObject: function () { return runner(s, f); },
+      api: function (c, n, a) { call(n, a).then(function (r) { if (s) s(r); }, function (e) { if (f) f(e); }); }
+    };
+  }
+  function url_(h) { return location.pathname + location.search + (h ? '#' + h : ''); }
+  window.google = { script: {
+    run: runner(),
+    history: {
+      push: function (st, p, h) { history.pushState(st, '', url_(h)); },
+      replace: function (st, p, h) { history.replaceState(st, '', url_(h)); },
+      setChangeHandler: function (cb) { window.addEventListener('popstate', function (e) { cb({ state: e.state, location: {} }); }); }
+    },
+    url: { getLocation: function (cb) { var p = {}; new URLSearchParams(location.search).forEach(function (v, k) { p[k] = v; }); cb({ parameter: p, parameters: {}, hash: location.hash.slice(1) }); } },
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {} }
+  } };
+
+  var ck = 'ncp_' + CLIENT, old = null;
+  try { old = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) { }
+  call('page', [old && old.v || '']).then(function (r) {
+    var x = JSON.parse(r), h;
+    if (typeof x === 'string') h = x;
+    else if (x.same && old) h = old.h;
+    else { h = x.h; if (x.v) try { localStorage.setItem(ck, JSON.stringify({ v: x.v, h: h })); } catch (e) { } }
+    h = h.replace('<head>', '<head><script>window.NC_K=' + JSON.stringify(K).replace(/</g, '\\u003c') + ';<\/script>');
+    document.open(); document.write(h); document.close();
+  }, function (e) { ld.textContent = 'לא הצלחנו לפתוח את המערכת (' + (e && e.message || e) + '). נסו לרענן.'; });
+})();
+</script>
+</body>
+</html>
