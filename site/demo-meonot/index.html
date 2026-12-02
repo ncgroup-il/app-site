@@ -20,7 +20,7 @@
   // הכתובת של המנוע נקייה (בלי תוספת). שם המערכת והקישור האישי (?k=) נמסרים למנוע בהודעה, רק לבקשה מגוגל.
   var APP = 'https://script.google.com/macros/s/AKfycbxgIgq-xsi5AmDFhjDzS6ugyjBGdUuxc4SMeLOGrTmqVQrz8ulTcty68KHSsLNnGqlo/exec';
   var CLIENT = 'demo-meonot';
-  var asked = false, tries = 0;
+  var asked = false;
   window.addEventListener('message', function (e) {
     if (!e.data || e.data.nc !== 'ask' || !/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
     asked = true;
@@ -28,14 +28,7 @@
     e.source.postMessage({ nc: 'key', c: CLIENT, k: k }, e.origin);
   });
   var F = document.getElementById('app');
-  // לפעמים גוגל משאיר את הפנייה הראשונה תלויה ולא עונה, והמסך נשאר לבן. אם המנוע לא פנה אלינו תוך 6 שניות — פותחים מחדש לבד (עד 3 פעמים)
-  function open_() {
-    asked = false;
-    if (tries++) { var N = F.cloneNode(false); N.removeAttribute('src'); F.parentNode.replaceChild(N, F); F = N; }
-    F.src = APP;
-    setTimeout(function () { if (!asked && tries < 4) open_(); }, 6000);
-  }
-  open_();
+  F.src = APP; // פנייה אחת למנוע. פתיחה מחדש אוטומטית בוטלה: היא ביטלה פניות שכבר התקדמו
 </script>
 </body>
 </html>
