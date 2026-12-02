@@ -19,14 +19,16 @@
   var CLIENT = 'demo-meonot';
   var K = new URLSearchParams(location.search).get('k') || '';
   if (!/^[A-Za-z0-9_-]{0,64}$/.test(K)) K = '';
+  // טעינת המסך — מהשרת המהיר ב-Firebase (תל אביב). אם הוא לא עונה או לא מכיר את המשתמש — אותה בקשה למנוע, אוטומטית.
+  var FAST = 'https://api-yvlkuhvukq-zf.a.run.app', FASTN = /^(load|load2)$/;
   var READ = /^(page|asset|load|load2|loginLoad|login|asLogin|perf|getDoc|getPhoto|thumbs|getAgreement)$/;
   var ld = document.getElementById('ld');
 
-  function post(n, a, ms) {
+  function post(n, a, ms, url) {
     return new Promise(function (res, rej) {
       var done = false, ctl = window.AbortController ? new AbortController() : null;
       var t = setTimeout(function () { if (done) return; done = true; if (ctl) ctl.abort(); rej(new Error('TIMEOUT')); }, ms);
-      fetch(APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: CLIENT, n: n, a: a || [] }), redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      fetch(url || APP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: CLIENT, n: n, a: a || [] }), redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json(); })
         .then(function (j) { if (done) return; done = true; clearTimeout(t); if (j.ok) res(j.r); else rej(new Error(j.e)); })
         .catch(function (e) { if (done) return; done = true; clearTimeout(t); rej(e); });
@@ -34,6 +36,9 @@
   }
   function call(n, a) {
     var tries = 0;
+    if (FASTN.test(n)) return post(n, a, 8000, FAST).catch(function () { return slow(); });
+    return slow();
+    function slow() { return once(); }
     function once() {
       return post(n, a, n === 'page' || n === 'asset' ? 15000 : 40000).catch(function (e) {
         var m = String(e && e.message || e);
