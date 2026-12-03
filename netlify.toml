@@ -2,3 +2,10 @@
 [build]
   publish = "site"
   command = ""
+
+# קובץ ההתראות הקופצות: תמיד הגרסה העדכנית
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/javascript; charset=utf-8"
