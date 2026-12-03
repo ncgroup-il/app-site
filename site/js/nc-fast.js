@@ -206,6 +206,9 @@
     else if (x.same && old) h = old.h;
     else { h = x.h; if (x.v) try { localStorage.setItem(ck, JSON.stringify({ v: x.v, h: h })); } catch (e) { } }
     h = h.replace('<head>', '<head><script>window.NC_K=' + JSON.stringify(K).replace(/</g, '\\u003c') + ';<\/script>');
+    // הסמל, שם האפליקציה וקובץ ההגדרה של הדף העוטף נשמרים גם בדף של המערכת — אחרת "הוסף למסך הבית" מקבל סמל ריק (אות על רקע שחור)
+    var keep = ''; try { keep = Array.prototype.map.call(document.head.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"],meta[name^="apple-"],meta[name="mobile-web-app-capable"],meta[name="theme-color"]'), function (e) { return e.outerHTML; }).join(''); } catch (e) { }
+    if (keep) h = h.replace(/<link[^>]+rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/gi, '').replace('<head>', '<head>' + keep);
     document.open(); document.write(h); document.close();
   }, function (e) { ld.textContent = 'לא הצלחנו לפתוח את המערכת (' + (e && e.message || e) + '). נסו לרענן.'; });
 })();
