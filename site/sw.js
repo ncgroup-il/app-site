@@ -13,8 +13,10 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || '/';
+  // המערכת כבר פתוחה (באותה מערכת) — עוברים אליה ומבקשים לפתוח את הפריט; אחרת פותחים חלון חדש ישר על הפריט
+  var u = new URL(url, self.location.origin), base = u.origin + u.pathname, op = u.searchParams.get('open') || '';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (L) {
-    for (var i = 0; i < L.length; i++) if (L[i].url.indexOf(url) === 0 && 'focus' in L[i]) return L[i].focus();
+    for (var i = 0; i < L.length; i++) if (L[i].url.indexOf(base) === 0 && 'focus' in L[i]) { var c = L[i]; if (op) c.postMessage({ ncOpen: op }); return c.focus(); }
     return self.clients.openWindow(url);
   }));
 });
