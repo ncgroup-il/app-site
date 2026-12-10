@@ -9,3 +9,10 @@
   [headers.values]
     Cache-Control = "no-cache"
     Content-Type = "application/javascript; charset=utf-8"
+
+# 📲 קליטה מהירה: קובץ העבודה בלי אינטרנט — תמיד הגרסה העדכנית
+[[headers]]
+  for = "/lab-nc/q/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/javascript; charset=utf-8"

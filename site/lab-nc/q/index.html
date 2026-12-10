@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קליטה מהירה · NC Office</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icons/q-192.png">
+<link rel="apple-touch-icon" href="/icons/q-apple.png">
+<link rel="manifest" href="/lab-nc/q/manifest.json">
+<meta name="theme-color" content="#1e6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="קליטה מהירה">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #f7f5f0; color: #1f1f1f; font: 17px/1.45 Heebo, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  header h1 { font-size: 21px; margin: 0; font-weight: 800; flex: 1; }
+  .st { font-size: 14px; padding: 4px 10px; border-radius: 999px; background: #e9f5ef; color: #1e6b4f; white-space: nowrap; }
+  .st.off { background: #fff3e0; color: #b35c00; }
+  .st.bad { background: #fdecea; color: #b42318; }
+  .pair { background: #fff; border: 2px solid #1e6b4f; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .pair b { display: block; font-size: 17px; margin-bottom: 10px; }
+  .pair p { margin: 0 0 8px; color: #444; font-size: 15px; }
+  form.card, .list { background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 14px; }
+  label { display: block; font-weight: 700; font-size: 15px; margin: 0 0 12px; }
+  label small { font-weight: 400; color: #6b6b6b; }
+  input { display: block; width: 100%; margin-top: 5px; font: inherit; font-size: 19px; padding: 12px 12px; border: 1.5px solid #cfcac0; border-radius: 10px; background: #fff; color: #1f1f1f; }
+  input:focus { outline: none; border-color: #1e6b4f; box-shadow: 0 0 0 3px rgba(30,107,79,.15); }
+  input.ltr { direction: ltr; text-align: right; }
+  .btn { display: block; width: 100%; min-height: 52px; border: 0; border-radius: 12px; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; }
+  .btn.pri { background: #1e6b4f; color: #fff; }
+  .btn.sec { background: #eee; color: #222; font-size: 16px; min-height: 46px; margin-top: 8px; }
+  .btn:disabled { opacity: .55; }
+  .rel { position: relative; }
+  .sug { position: static; margin-top: 4px; background: #fff; border: 1.5px solid #cfcac0; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.12); overflow: hidden; display: none; }
+  .sug button { display: flex; width: 100%; gap: 8px; align-items: center; border: 0; border-bottom: 1px solid #eee; background: #fff; font: inherit; font-size: 17px; padding: 11px 12px; text-align: right; cursor: pointer; color: #1f1f1f; }
+  .sug button:last-child { border-bottom: 0; }
+  .sug button.on, .sug button:active { background: #e9f5ef; }
+  .sug small { color: #6b6b6b; margin-inline-start: auto; font-size: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #e9f5ef; color: #1e6b4f; font-weight: 700; font-size: 17px; }
+  .chip button { border: 0; background: transparent; font-size: 18px; color: #1e6b4f; cursor: pointer; min-width: 44px; min-height: 44px; margin: -10px -8px -10px -12px; }
+  .list { margin-top: 14px; }
+  .list h2 { font-size: 16px; margin: 0 0 6px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid #eee; }
+  .row:first-of-type { border-top: 0; }
+  .row b { font-size: 17px; }
+  .row .m { color: #6b6b6b; font-size: 14px; grid-column: 1 / -1; }
+  .row .s { font-size: 14px; white-space: nowrap; align-self: center; }
+  .row .s.ok { color: #1e6b4f; } .row .s.wait { color: #b35c00; } .row .s.err { color: #b42318; }
+  .row a { color: #1c5d99; }
+  .row .fix { border: 0; background: none; color: #1c5d99; text-decoration: underline; font: inherit; font-size: 15px; padding: 0 6px; min-height: 44px; cursor: pointer; }
+  .ios { background: #fff; border: 2px solid #1e6b4f; border-radius: 14px; padding: 16px; font-size: 17px; }
+  .ios ol { margin: 8px 0 0; padding-inline-start: 22px; } .ios li { margin: 6px 0; }
+  .empty { color: #6b6b6b; font-size: 15px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); background: #1f1f1f; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 16px; max-width: 92vw; text-align: center; z-index: 20; }
+  .code { display: flex; gap: 8px; margin-top: 8px; }
+  .code input { margin: 0; }
+  .code .btn { width: auto; padding: 0 18px; min-height: 0; }
+  .err { color: #b42318; font-size: 15px; min-height: 0; margin-top: 6px; }
+  .foot { text-align: center; color: #6b6b6b; font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>📲 קליטה מהירה</h1><span class="st" id="st">…</span></header>
+  <div id="pair"></div>
+  <form class="card" id="f" autocomplete="off" novalidate>
+    <label>שם<input id="nm" name="ncq-nm" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="למשל: יוסי כהן"></label>
+    <label>טלפון<input id="ph" name="ncq-ph" class="ltr" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="next" placeholder="050-0000000"></label>
+    <label>הופנה ע״י <small>(לא חובה)</small>
+      <div class="rel" id="refw"><input id="rf" name="ncq-rf" autocomplete="off" enterkeyhint="done" placeholder="מתחילים להקליד שם…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><div class="sug" id="sug" role="listbox"></div></div>
+      <div id="chip"></div>
+    </label>
+    <button class="btn pri" id="sv" type="submit">💾 שמירה</button>
+  </form>
+  <div class="list" id="ls"></div>
+  <div class="foot">NC Group · Nadav Cohen Group · www.ncgroup.co.il</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CLIENT = 'lab-nc', FAST = 'https://me-west1-ncgroup-core.cloudfunctions.net/lab', APP = '/lab-nc/';
+  var P = 'ncq:' + CLIENT + ':';
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(P + k); if (v === null) localStorage.removeItem(P + k); else localStorage.setItem(P + k, v); } catch (e) { return null; } }
+  function lj(k, d) { try { var v = JSON.parse(ls(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function sj(k, v) { ls(k, JSON.stringify(v)); }
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t) { Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); }); var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function stamp() { var d = new Date(); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function opId() { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function norm(s) { return String(s || '').replace(/[‎‏]/g, '').replace(/[״"]/g, '"').replace(/[׳']/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function phNorm(p) { var d = String(p || '').replace(/\D/g, ''); if (d.indexOf('972') === 0) d = '0' + d.slice(3); if (d && d[0] !== '0' && d.length === 9) d = '0' + d; return d; }
+  function phTxt(p) { return /^0\d{9}$/.test(p) ? p.slice(0, 3) + '-' + p.slice(3) : /^0\d{8}$/.test(p) ? p.slice(0, 2) + '-' + p.slice(2) : p; }
+  function ago(ms) { var m = Math.round((Date.now() - ms) / 60000); if (m < 1) return 'עכשיו'; if (m < 60) return 'לפני ' + m + ' דק׳'; var h = Math.round(m / 60); if (h < 24) return 'לפני ' + h + ' שע׳'; var d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1); }
+
+  // ---------- שרת ----------
+  function post(n, a, ms) {
+    return new Promise(function (res, rej) {
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (done) return; done = true; if (ctl) ctl.abort(); rej(new Error('TIMEOUT')); }, ms || 20000);
+      fetch(FAST, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: CLIENT, n: n, a: a || [] }), credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (done) return; done = true; clearTimeout(t); if (j.ok) res(typeof j.r === 'string' ? JSON.parse(j.r) : j.r); else rej(new Error(j.e)); })
+        .catch(function (e) { if (done) return; done = true; clearTimeout(t); rej(e); });
+    });
+  }
+  function netErr(e) { return /TIMEOUT|fetch|Network|Load failed|abort|offline/i.test(String(e && e.message || e)); }
+
+  // ---------- מצב ----------
+  var Q = lj('queue', []), DONE = lj('done', []), NAMES = lj('names', []), REF = null, busy = false, lastErr = '';
+  function save() { sj('queue', Q); sj('done', DONE.slice(0, 30)); }
+  function status() {
+    var s = $('st'), on = navigator.onLine !== false;
+    if (!ls('key')) { s.className = 'st off'; s.textContent = Q.length ? '⏳ ' + Q.length + ' ממתינים' : 'הטלפון עוד לא מחובר'; return; }
+    if (lastErr && Q.length) { s.className = 'st bad'; s.textContent = '⚠️ לא נשלח · ' + Q.length; return; }
+    if (!on) { s.className = 'st off'; s.textContent = Q.length ? '📴 בלי אינטרנט · ' + Q.length + ' ממתינים' : '📴 בלי אינטרנט'; return; }
+    s.className = 'st'; s.textContent = Q.length ? (busy ? '⏳ שולח ' + Q.length + '…' : '⏳ ' + Q.length + ' ממתינים') : '✓ הכול נשלח';
+  }
+  function draw() {
+    status();
+    var rows = Q.map(function (x) { return { x: x, s: 'wait' }; }).concat(DONE.map(function (d) { return { x: d, s: d.ok ? 'ok' : 'err' }; })).slice(0, 25);
+    var h = '<h2>אחרונים</h2>';
+    if (!rows.length) h += '<div class="empty">עוד לא נקלט אף אחד</div>';
+    rows.forEach(function (r) {
+      var x = r.x, nm = x.name || x.phone, who = x.refName ? ' · הופנה ע״י ' + esc(x.refName) : '';
+      var st = r.s === 'wait' ? '<span class="s wait">⏳ ממתין לשליחה</span>' : r.s === 'ok' ? '<span class="s ok">' + (x.dup ? '✓ כבר היה כרטיס' : '✓ נקלט') + '</span>' : '<span class="s err">⚠️ לא נקלט</span>';
+      var title = r.s === 'ok' && x.id ? '<a href="' + APP + '?open=card:' + encodeURIComponent(x.id) + '"><b>' + esc(nm) + '</b></a>' : '<b>' + esc(nm) + '</b>';
+      h += '<div class="row">' + title + st + '<span class="m">' + (x.phone ? esc(phTxt(x.phone)) : 'בלי טלפון') + who + ' · ' + ago(x.t) + (r.s === 'err' ? ' · ' + esc(x.msg || '') + ' · <button class="fix" data-fix="' + esc(x.op) + '">✏️ לתקן</button>' : '') + (r.s === 'ok' && x.dup ? ' · ' + esc(x.msg || '') : '') + '</span></div>';
+    });
+    $('ls').innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fix]'), function (b) { b.onclick = function () { fix(b.getAttribute('data-fix')); }; });
+    drawPair();
+  }
+  function fix(op) {
+    var i = DONE.findIndex(function (d) { return d.op === op; }); if (i < 0) return; var x = DONE.splice(i, 1)[0]; save();
+    $('nm').value = x.name || ''; $('ph').value = x.phone || ''; REF = x.refId ? { id: x.refId, name: x.refName } : null; $('rf').value = x.refId ? '' : (x.refName || ''); drawRef(); draw(); $('nm').focus();
+  }
+
+  // ---------- ממי הגיע ----------
+  var TYPE_ICO = function (id) { return /^O/.test(id) ? '🏢' : '👤'; };
+  function drawRef() {
+    $('chip').innerHTML = REF ? '<span class="chip">' + TYPE_ICO(REF.id) + ' ' + esc(REF.name) + '<button type="button" id="rfx" aria-label="להסיר">✕</button></span>' : '';
+    $('refw').style.display = REF ? 'none' : '';
+    if (REF) $('rfx').onclick = function () { REF = null; drawRef(); $('rf').focus(); };
+  }
+  var SUGI = -1;
+  function sug() {
+    var q = norm($('rf').value), box = $('sug'); SUGI = -1;
+    if (!q) { box.style.display = 'none'; box.innerHTML = ''; $('rf').setAttribute('aria-expanded', 'false'); return; }
+    // השרת שולח לפי סדר "סוגים שמפנים" בהגדרות; כאן רק מקדימים שם שמתחיל במה שהוקלד
+    var L = NAMES.map(function (n, i) { return [n, i]; }).filter(function (x) { return norm(x[0][1]).indexOf(q) >= 0; }).sort(function (a, b) { var sa = norm(a[0][1]).indexOf(q) === 0 ? 0 : 1, sb = norm(b[0][1]).indexOf(q) === 0 ? 0 : 1; return sa - sb || a[1] - b[1]; }).map(function (x) { return x[0]; }).slice(0, 6);
+    box.innerHTML = L.map(function (n, i) { return '<button type="button" data-i="' + i + '">' + TYPE_ICO(n[0]) + ' ' + esc(n[1]) + (n[2] ? '<small>' + esc(n[2]) + '</small>' : '') + '</button>'; }).join('') +
+      '<button type="button" data-i="-1">✍️ „' + esc($('rf').value.trim()) + '”<small>בלי כרטיס</small></button>';
+    box.style.display = 'block'; $('rf').setAttribute('aria-expanded', 'true');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+      b.setAttribute('role', 'option');
+      b.onmousedown = function (e) { e.preventDefault(); };
+      b.onclick = function () { var i = +b.getAttribute('data-i'); if (i >= 0) { REF = { id: L[i][0], name: L[i][1] }; $('rf').value = ''; } box.style.display = 'none'; drawRef(); };
+    });
+  }
+  $('rf').addEventListener('input', sug);
+  $('rf').addEventListener('focus', sug);
+  $('rf').addEventListener('blur', function () { setTimeout(function () { $('sug').style.display = 'none'; }, 150); });
+  $('rf').addEventListener('keydown', function (e) {
+    var B = $('sug').querySelectorAll('button'); if (!B.length || $('sug').style.display === 'none') return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SUGI = (SUGI + (e.key === 'ArrowDown' ? 1 : -1) + B.length) % B.length; Array.prototype.forEach.call(B, function (b, i) { b.classList.toggle('on', i === SUGI); }); }
+    else if (e.key === 'Enter' && SUGI >= 0) { e.preventDefault(); B[SUGI].click(); }
+    else if (e.key === 'Escape') { $('sug').style.display = 'none'; }
+  });
+  $('nm').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ph').focus(); } });
+  $('ph').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('rf').focus(); } });
+
+  // ---------- שמירה (במכשיר, מיד) ----------
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('nm').value.trim().replace(/\s+/g, ' '), ph = phNorm($('ph').value), refT = $('rf').value.trim();
+    if (!name && !ph) { $('nm').focus(); return toast('⚠️ כותבים לפחות שם או טלפון'); }
+    if (ph && (ph.length < 9 || ph.length > 10)) { $('ph').focus(); return toast('⚠️ הטלפון קצר או ארוך מדי'); }
+    var x = { op: opId(), name: name, phone: ph, refId: REF ? REF.id : '', refName: REF ? REF.name : refT, ref: REF ? '' : refT, at: stamp(), t: Date.now() };
+    Q.unshift(x); save();
+    $('nm').value = ''; $('ph').value = ''; $('rf').value = ''; REF = null; drawRef();
+    toast('✓ נשמר' + (name ? ': ' + name : '') + (navigator.onLine === false || !ls('key') ? ' · יישלח כשאפשר' : ''));
+    draw(); $('nm').focus(); sync();
+  });
+
+  // ---------- שליחה ----------
+  function sync() {
+    var key = ls('key'); if (!key || busy) return Promise.resolve();
+    if (navigator.onLine === false) { status(); return Promise.resolve(); }
+    busy = true; status();
+    var items = Q.slice().reverse().slice(0, 50).map(function (x) { return { op: x.op, name: x.name, phone: x.phone, refId: x.refId, ref: x.ref, at: x.at }; });
+    return post('ncQuickSync', [key, items], 25000).then(function (r) {
+      busy = false; lastErr = ''; FAILS = 0; NEXT = 0;
+      if (r.names) { NAMES = r.names; sj('names', NAMES); }
+      if (r.me) ls('me', r.me);
+      var by = {}; (r.res || []).forEach(function (o) { by[o.op] = o; });
+      Q = Q.filter(function (x) { var o = by[x.op]; if (!o) return true; DONE.unshift(Object.assign({}, x, { ok: !!o.ok, id: o.id || '', dup: !!o.dup, msg: o.msg || '' })); return false; });
+      save(); draw();
+    }, function (e) {
+      busy = false; var m = String(e && e.message || e); NEXT = Date.now() + BACK[Math.min(FAILS++, BACK.length - 1)];
+      if (/QKEY/.test(m)) { ls('key', null); lastErr = ''; toast('החיבור של הטלפון בוטל — מחברים שוב (פעם אחת)'); }
+      else if (!netErr(e)) lastErr = m.slice(0, 120);
+      draw();
+    });
+  }
+  window.addEventListener('online', function () { sync(); });
+  window.addEventListener('offline', status);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sync(); });
+  // אחרי תקלה: המתנה שמתארכת (1, 2, 5, 15 דקות) — לא מנסים כל דקה בלי סוף
+  var FAILS = 0, NEXT = 0, BACK = [60000, 120000, 300000, 900000];
+  setInterval(function () { if (Q.length && Date.now() >= NEXT) sync(); }, 30000);
+
+  // ---------- חיבור הטלפון (פעם אחת) ----------
+  function bu(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  function ub(b) { var u = new Uint8Array(b), s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function pkWord() { var u = navigator.userAgent || ''; if (/iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'זיהוי פנים'; if (/Android|Macintosh/.test(u)) return 'טביעת אצבע'; return 'טביעת אצבע או זיהוי פנים'; }
+  function dev() { var u = navigator.userAgent || ''; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Macintosh/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'מכשיר'; }
+  var PKOK = !!(window.PublicKeyCredential && navigator.credentials);
+  function drawPair() {
+    var w = $('pair');
+    if (ls('key')) { w.innerHTML = ''; return; }
+    if (w.getAttribute('data-on')) return;
+    w.setAttribute('data-on', '1');
+    w.innerHTML = '<div class="pair"><b>🔗 לחבר את הטלפון — פעם אחת</b>' +
+      (PKOK ? '<button class="btn pri" id="pk" type="button">' + (pkWord() === 'זיהוי פנים' ? '🙂' : '👆') + ' חיבור עם ' + pkWord() + '</button><button class="btn sec" id="pcd" type="button">חיבור עם קוד</button>' : '') +
+      '<div class="code" id="cw"' + (PKOK ? ' style="display:none"' : '') + '><input id="cd" type="password" autocomplete="off" placeholder="הקוד האישי שלך"><button class="btn pri" id="cgo" type="button">חיבור</button></div><div class="err" id="perr"></div></div>';
+    if ($('pcd')) $('pcd').onclick = function () { $('cw').style.display = ''; $('pcd').style.display = 'none'; $('cd').focus(); };
+    if ($('pk')) $('pk').onclick = pkPair;
+    $('cgo').onclick = codePair;
+    $('cd').onkeydown = function (e) { if (e.key === 'Enter') codePair(); };
+  }
+  function pairErr(e) { var m = String(e && e.message || e); $('perr').textContent = netErr(e) ? 'אין חיבור לאינטרנט עכשיו. מה שנשמר נשאר בטלפון — מחברים כשיש קליטה.' : /NotAllowed|AbortError|cancel/i.test(m) ? 'לא אושר. אפשר לנסות שוב, או לחבר עם קוד.' : /SESSION|הקוד לא מוכר/.test(m) ? 'הקוד לא מוכר.' : m; }
+  function finish(tok) {
+    return post('ncQuickKey', [tok, dev()], 20000).then(function (r) {
+      ls('key', r.key); if (r.name) ls('me', r.name);
+      var w = $('pair'); w.removeAttribute('data-on'); w.innerHTML = '';
+      toast('✅ הטלפון מחובר' + (r.name ? ' · ' + r.name : '')); lastErr = ''; draw(); sync();
+    });
+  }
+  function codePair() {
+    var c = $('cd').value.trim(); if (!c) return $('cd').focus(); $('cgo').disabled = true; $('perr').textContent = '';
+    post('login', [c], 20000).then(function (L) { return finish(L.token); }).catch(pairErr).then(function () { if ($('cgo')) $('cgo').disabled = false; });
+  }
+  function pkPair() {
+    var b = $('pk'); b.disabled = true; $('perr').textContent = '';
+    post('pkAuthOpts', [], 15000).then(function (o) {
+      o.challenge = bu(o.challenge); (o.allowCredentials || []).forEach(function (c) { c.id = bu(c.id); });
+      return navigator.credentials.get({ publicKey: o });
+    }).then(function (cr) {
+      var r = cr.response;
+      return post('pkAuth', [{ id: cr.id, rawId: ub(cr.rawId), type: cr.type, clientExtensionResults: cr.getClientExtensionResults ? cr.getClientExtensionResults() : {}, authenticatorAttachment: cr.authenticatorAttachment || undefined,
+        response: { clientDataJSON: ub(r.clientDataJSON), authenticatorData: ub(r.authenticatorData), signature: ub(r.signature), userHandle: r.userHandle ? ub(r.userHandle) : undefined } }], 20000);
+    }).then(function (L) { return finish(L.token); }).catch(pairErr).then(function () { if ($('pk')) $('pk').disabled = false; });
+  }
+
+  // ---------- עבודה בלי אינטרנט: הדף עצמו נשמר בטלפון ----------
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/lab-nc/q/sw.js', { scope: '/lab-nc/q/' }).catch(function () { });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+
+  // אייפון: ספארי ומסך הבית שומרים כל אחד בנפרד — עובדים רק מהסמל במסך הבית, אחרת הקליטות נתקעות בספארי
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+  if (IOS && !navigator.standalone && !Q.length) {
+    $('f').style.display = 'none'; $('ls').style.display = 'none'; $('st').style.display = 'none';
+    $('pair').innerHTML = '<div class="ios"><b>📲 קודם — לשים את הקליטה במסך הבית</b><ol><li>למטה: <b>שיתוף</b> ⬆️</li><li><b>הוספה למסך הבית</b></li><li>לפתוח מהסמל החדש <b>קליטה מהירה</b></li></ol></div>';
+    return;
+  }
+  drawRef(); draw(); sync();
+  setTimeout(function () { if (!ls('key') || !Q.length) $('nm').focus(); }, 200);
+})();
+</script>
+</body>
+</html>
