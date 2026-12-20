@@ -1,3 +1,12 @@
+# 🔌 המחבר של My Office ל-Claude (20.12.2026): הכתובות עוברות כמו שהן לשרת בתל אביב (functions-mcp ב-nc-core)
+/.well-known/oauth-protected-resource/mcp   https://me-west1-ncgroup-core.cloudfunctions.net/mcp/wk/prm   200!
+/.well-known/oauth-protected-resource       https://me-west1-ncgroup-core.cloudfunctions.net/mcp/wk/prm   200!
+/.well-known/oauth-authorization-server/mcp https://me-west1-ncgroup-core.cloudfunctions.net/mcp/wk/as    200!
+/.well-known/oauth-authorization-server     https://me-west1-ncgroup-core.cloudfunctions.net/mcp/wk/as    200!
+/.well-known/openid-configuration           https://me-west1-ncgroup-core.cloudfunctions.net/mcp/wk/as    200!
+/mcp                                        https://me-west1-ncgroup-core.cloudfunctions.net/mcp/rpc      200!
+/mcp/*                                      https://me-west1-ncgroup-core.cloudfunctions.net/mcp/:splat   200!
+
 # קיצורי דרך למערכות לקוחות — שורה לכל לקוח
 # /meonot מוצג מתוך התיקייה meonot (עם האייקון). הקישור הישיר בלי עטיפה:
 /meonot/go   https://script.google.com/macros/s/AKfycbwB3UTLuqzlwRQofsQQylyFNj5cpMle30VXfpNDGuieK63f5UZQ8RXHcxj0kveQiXXa/exec   302
